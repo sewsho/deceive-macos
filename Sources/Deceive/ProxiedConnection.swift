@@ -149,7 +149,8 @@ final class ProxiedConnection {
             return false
         }
 
-        lastPresence = content
+        // Resending a presence that only goes to a lobby would not update the status that friends see.
+        if result.hasGlobalPresence { lastPresence = content }
         sendOutgoing(Data(result.xml.utf8))
         Log.write("<!--DECEIVE TO SERVER-->\(result.xml)")
 

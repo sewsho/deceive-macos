@@ -86,6 +86,7 @@ final class MainController: NSObject {
         for (title, status) in [("Online", "chat"), ("Offline", "offline"), ("Mobile", "mobile"), ("Remember Last", "last")] {
             startupMenu.addItem(item(title, checked: startupStatus == status) { controller in
                 Persistence.setStartupStatus(status)
+                if status == "last" { controller.saveStatus() }
                 controller.updateMenu()
             })
         }
@@ -136,7 +137,6 @@ final class MainController: NSObject {
     private func setStatus(_ status: String) {
         settings.status = status
         settings.enabled = true
-        // Upstream only saves on Quit; Deceive usually exits with the Riot Client instead, so save right away.
         saveStatus()
         updateStatus(status)
         updateMenu()

@@ -6,6 +6,8 @@ enum PresenceRewriter {
         let xml: String
         /// The VALORANT client version found in the player's own presence, if any.
         let valorantVersion: String?
+        /// Whether any presence sets the status that friends see, rather than only going to a lobby.
+        let hasGlobalPresence: Bool
     }
 
     /// Rewrites every `<presence>` stanza in `content` to `targetStatus` ("chat", "offline" or "mobile").
@@ -15,6 +17,7 @@ enum PresenceRewriter {
         guard let root = document.rootElement() else { throw CocoaError(.formatting) }
 
         var valorantVersion: String?
+        var hasGlobalPresence = false
 
         for presence in root.elements(forName: "presence") {
             // Presences addressed to someone are for group chats (lobbies, champ select).
@@ -23,6 +26,7 @@ enum PresenceRewriter {
                 presence.detach()
                 continue
             }
+            hasGlobalPresence = true
 
             let games = presence.child("games")
             let league = games?.child("league_of_legends")
@@ -62,7 +66,7 @@ enum PresenceRewriter {
             .compactMap { $0 as? XMLElement }
             .map { $0.xmlString(options: [.nodeCompactEmptyElement]) }
             .joined()
-        return Result(xml: xml, valorantVersion: valorantVersion)
+        return Result(xml: xml, valorantVersion: valorantVersion, hasGlobalPresence: hasGlobalPresence)
     }
 }
 

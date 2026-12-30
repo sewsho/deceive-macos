@@ -84,7 +84,9 @@ enum Utils {
     // MARK: Processes
 
     /// Riot processes that need to be restarted for Deceive to take effect.
-    private static let riotProcessNames: Set<String> = ["RiotClientServices", "LeagueClient", "League of Legends"]
+    private static let riotProcessNames: Set<String> = [
+        "RiotClientServices", "LeagueClient", "League of Legends", "TFTClient-Mac-Shipping",
+    ]
 
     private static func processes(named names: Set<String>) -> [pid_t] {
         let capacity = Int(proc_listallpids(nil, 0)) + 64

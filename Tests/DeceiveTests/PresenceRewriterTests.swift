@@ -48,6 +48,16 @@ final class PresenceRewriterTests: XCTestCase {
         XCTAssertTrue(try PresenceRewriter.rewrite(muc, targetStatus: "offline", connectToMuc: true).xml.contains("<show>chat</show>"))
     }
 
+    func testOnlyPresencesWithoutRecipientAreGlobal() throws {
+        let muc = "<presence to='lobby@champ-select.eu1.pvp.net/me'><show>chat</show></presence>"
+        for connectToMuc in [true, false] {
+            let isGlobal = { try PresenceRewriter.rewrite($0, targetStatus: "offline", connectToMuc: connectToMuc).hasGlobalPresence }
+            XCTAssertTrue(try isGlobal(presence))
+            XCTAssertFalse(try isGlobal(muc))
+            XCTAssertTrue(try isGlobal(presence + muc))
+        }
+    }
+
     func testOtherStanzasArePreserved() throws {
         let result = try PresenceRewriter.rewrite("<iq type='get' id='1'/>" + presence, targetStatus: "offline", connectToMuc: true)
         XCTAssertTrue(result.xml.hasPrefix("<iq type=\"get\" id=\"1\"/>"))
